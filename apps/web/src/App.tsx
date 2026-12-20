@@ -2,6 +2,7 @@ import WantedPanel from "./WantedPanel";
 import TravelActivity from "./TravelActivity";
 import LocationAccess from "./LocationAccess";
 import HomeDashboard from "./HomeDashboard";
+import HomeServices, { RideKoDaiDemo } from "./HomeServices";
 import UserHeader from "./UserHeader";
 import RideRequestsPanel from "./RideRequestsPanel";
 import { lazy, Suspense, useCallback } from "react";
@@ -13,6 +14,7 @@ const MemberAccount = lazy(() => import("./MemberAccount"));
 const AdminPage = lazy(() => import("./AdminPage"));
 import { siteSettingsSchema, type SiteSettings } from "@coago/contracts";
 export default function App() {
+  if (/^\/ridekodai\/?$/.test(window.location.pathname)) return <RideKoDaiDemo />;
   if (window.location.pathname === "/account")
     return (
       <Suspense fallback={<main>กำลังโหลดข้อมูลสมาชิก…</main>}>
@@ -159,6 +161,7 @@ function UserPage() {
           </div>
         </section>
       </UserHeader>
+      {window.location.pathname === "/" && <HomeServices />}
       <HomeDashboard account={account} site={site}>
         <div id="find-trips" />
         {site?.serviceOpen ? (

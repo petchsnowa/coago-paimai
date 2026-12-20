@@ -87,7 +87,7 @@ export default function HomeDashboard({
       <section className="home-dashboard" aria-labelledby="dashboard-title">
         <header className="dashboard-heading">
           <div>
-            <p className="eyebrow">เส้นทางเดียวกัน ไปด้วยกันได้</p>
+            <p className="eyebrow">Paimai · ไปด้วยสิ</p>
             <h1 id="dashboard-title">วันนี้จะไปที่ไหน</h1>
           </div>
           <span className="badge">

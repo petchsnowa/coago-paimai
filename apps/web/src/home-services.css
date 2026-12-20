@@ -1,0 +1,25 @@
+.services-hub { color: #101a2f; margin-block: 1rem; }
+.services-hub h2, .services-hub h3 { margin: 0 0 .35rem; line-height: 1.25; }
+.services-hub__choices { display: grid; gap: .75rem; }
+.services-hub__card {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 30%);
+  align-items: center; gap: .25rem; padding: clamp(.875rem, 3vw, 1.25rem);
+  border-radius: 1.2rem; min-width: 0;
+}
+.services-hub__card p { margin: .3rem 0 .65rem; }
+.services-hub__card svg { width: 100%; height: auto; align-self: end; }
+.services-hub__card--rides { background: #ddf6ed; }
+.services-hub__card--food { background: #edf1f7; }
+.services-hub .services-hub__button {
+  display: inline-flex; align-items: center; min-height: 44px;
+  border-radius: .75rem; background: #101a2f; color: white;
+  font-weight: 700; padding: .35rem .75rem; text-decoration: none;
+}
+.services-hub__card--rides .services-hub__button { background: #00675b; }
+.services-hub__button:focus-visible { outline: 3px solid #006caf; outline-offset: 3px; }
+.services-hub__wordmark { display: block; font-style: italic; font-weight: 800; color: #193251; }
+.services-hub__demo { width: min(100% - 2rem, 36rem); margin: 1.25rem auto; }
+.services-hub__demo .services-hub__card { grid-template-columns: 1fr; }
+.services-hub__demo dl { display: grid; grid-template-columns: 1fr auto; gap: .4rem 1rem; margin: 0; }
+.services-hub__demo dd { margin: 0; }
+@media (min-width: 760px) { .services-hub__choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

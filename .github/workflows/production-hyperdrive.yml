@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   connect:
-    if: github.repository == 'petchsnowa/coago-ride' && github.ref == 'refs/heads/main'
+    if: (github.repository_id == '1207093421' && github.repository_owner == 'petchsnowa') && github.ref == 'refs/heads/main'
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 8

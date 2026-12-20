@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   remote:
-    if: github.repository == 'petchsnowa/coago-ride'
+    if: (github.repository_id == '1207093421' && github.repository_owner == 'petchsnowa')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

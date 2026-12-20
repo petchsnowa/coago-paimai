@@ -23,7 +23,7 @@ permissions:
   contents: read
 jobs:
   test-database:
-    if: github.repository == 'petchsnowa/coago-ride' && (github.event_name == 'push' || inputs.target == 'test')
+    if: (github.repository_id == '1207093421' && github.repository_owner == 'petchsnowa') && (github.event_name == 'push' || inputs.target == 'test')
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -52,7 +52,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: pnpm exec tsx scripts/release/domain-readiness.ts
   production-database:
-    if: github.repository == 'petchsnowa/coago-ride' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.target == 'production'
+    if: (github.repository_id == '1207093421' && github.repository_owner == 'petchsnowa') && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.target == 'production'
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 4

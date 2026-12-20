@@ -113,7 +113,7 @@ it("creates a session only after provider verification; rejects callback replay"
   const { url, flowCookie } = await start();
   const state = url.searchParams.get("state")!;
   const response = await callback(state, flowCookie);
-  expect(response.headers.get("location")).toBe("/");
+  expect(response.headers.get("location")).toBe("/paimai");
   const sessionCookie = cookie(response, "__Host-coago_session");
   const raw = sessionCookie.split("=")[1];
   expect(sessions.has(await hash(raw))).toBe(true);
@@ -128,7 +128,7 @@ it("creates a session only after provider verification; rejects callback replay"
   expect(data).not.toHaveProperty("subject");
   expect(JSON.stringify(data)).not.toContain(raw);
   const replay = await callback(state, flowCookie);
-  expect(replay.headers.get("location")).toBe("/?auth=failed");
+  expect(replay.headers.get("location")).toBe("/paimai?auth=failed");
   expect(identity).toHaveBeenCalledTimes(1);
   expect(store.createSession).toHaveBeenCalledTimes(1);
 });
@@ -149,7 +149,7 @@ it.each([
   if (reason === "duplicate-state") extra += `&state=${state}`;
   if (reason === "denied") extra = "error=access_denied";
   expect((await callback(state, cookies, extra)).headers.get("location")).toBe(
-    "/?auth=failed",
+    "/paimai?auth=failed",
   );
   expect(identity).not.toHaveBeenCalled();
   expect(store.createSession).not.toHaveBeenCalled();
@@ -160,7 +160,7 @@ it("does not return provider errors or secrets to the browser", async () => {
     new Error("provider returned private-channel-secret"),
   );
   const response = await callback(url.searchParams.get("state")!, flowCookie);
-  expect(response.headers.get("location")).toBe("/?auth=failed");
+  expect(response.headers.get("location")).toBe("/paimai?auth=failed");
   expect(await response.text()).not.toContain("private-channel-secret");
   expect(store.createSession).not.toHaveBeenCalled();
 });

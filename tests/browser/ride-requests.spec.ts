@@ -166,7 +166,7 @@ async function prepare(
       json: { request },
     });
   });
-  await page.goto("/");
+  await page.goto("/paimai");
   const menu = page.getByRole("button", { name: /^เมนู/ });
   if (await menu.isVisible()) await menu.click();
   await page.locator("summary").filter({ hasText: "บัญชีของฉัน" }).click();

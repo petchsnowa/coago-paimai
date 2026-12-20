@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../apps/web/src/App";
 afterEach(() => {
+  window.history.replaceState({}, "", "/");
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -20,6 +21,7 @@ it("shows production service copy while preview login stays unavailable", async 
       ),
     ),
   );
+  window.history.replaceState({}, "", "/paimai");
   render(<App />);
   fireEvent.click(screen.getByText("สถานะระบบ", { selector: "summary" }));
   expect(screen.getByText("สถานะระบบ COAGO")).toBeInTheDocument();

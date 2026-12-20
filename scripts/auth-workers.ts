@@ -80,7 +80,7 @@ try {
     `https://coago.test/api/auth/line/callback?code=mocked-code&state=${target.searchParams.get("state")}`,
     { headers: { Cookie: flowCookie }, redirect: "manual" },
   );
-  assert.equal(callback.headers.get("location"), "/");
+  assert.equal(callback.headers.get("location"), "/paimai");
   const sessionCookie = cookie(callback, "__Host-coago_session");
   const me = await runtime.dispatchFetch("https://coago.test/api/auth/me", {
     headers: { Cookie: sessionCookie },

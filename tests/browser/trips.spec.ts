@@ -86,7 +86,7 @@ async function prepare(page: Page, dropFirstResponse = false) {
       json: { trip: dto },
     });
   });
-  await page.goto("/");
+  await page.goto("/paimai");
   await page
     .getByRole("heading", { name: "เที่ยวเดินทางของฉัน", exact: true })
     .waitFor();

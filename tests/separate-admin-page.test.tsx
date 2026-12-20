@@ -43,6 +43,7 @@ function mock(role = "root", loggedIn = true) {
 }
 it("keeps the closed user homepage free of root controls even for the owner", async () => {
   const fetch = mock();
+  window.history.replaceState({}, "", "/paimai");
   render(<App />);
   await screen.findByText("สวัสดี Owner");
   expect(

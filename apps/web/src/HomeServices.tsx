@@ -7,6 +7,7 @@ export default function HomeServices() {
       <div className="services-hub__choices">
         <section className="services-hub__card services-hub__card--rides">
           <div>
+            <span className="services-hub__wordmark">Coago · ไปด้วยดิ</span>
             <h3>หารถร่วมทาง</h3>
             <p>ค้นหาเที่ยว หรือเสนอที่นั่ง</p>
             <a className="services-hub__button" href="#find-trips">ค้นหาเที่ยวรถ</a>
@@ -15,7 +16,7 @@ export default function HomeServices() {
         </section>
         <section className="services-hub__card services-hub__card--food">
           <div>
-            <span className="services-hub__wordmark">RideKoDai</span>
+            <span className="services-hub__wordmark">RideKoDai · กินไรดี</span>
             <h3>สั่งอาหาร / ฝากซื้อ</h3>
             <p>ดูตัวอย่างหน้าร้านไรเดอร์</p>
             <a className="services-hub__button" href="/ridekodai">ดูหน้าร้านตัวอย่าง</a>
@@ -31,7 +32,7 @@ export function RideKoDaiDemo() {
   return (
     <main className="services-hub services-hub__demo">
       <a className="services-hub__button" href="/">กลับหน้าแรก Coago</a>
-      <h1>RideKoDai</h1>
+      <h1>RideKoDai · กินไรดี</h1>
       <p>หน้าร้านตัวอย่างในปาย • ข้อมูลสมมติ ยังไม่รับคำสั่งซื้อ</p>
       <section className="services-hub__card services-hub__card--food">
         <div>

@@ -60,7 +60,11 @@ Auth unit/provider tests ใช้ mocks; auth database tests ใช้ PostgreS
 
 ## Staging ที่แยกจาก production
 
-Workflow LINE Login staging ใช้ secrets ที่เจ้าของตั้งไว้ สร้าง/อัปเดตเฉพาะ Worker และ Hyperdrive ชื่อ coago-line-test และ Neon test branch ที่ระบุใน COAGO_TEST_DATABASE_URL
+Workflow LINE Login staging ใช้ secrets ที่เจ้าของตั้งไว้ สร้างหรืออัปเดตเฉพาะ Worker และ Hyperdrive ชื่อ coago-line-test กับฐานชื่อ `coago_test` ใน Neon project แยกจาก production
+
+- GitHub variable `COAGO_STAGING_DATABASE_HOST` ต้องเป็น Direct hostname ของโครงการทดสอบที่ตรวจแยกจาก secret แล้ว
+- GitHub secret `COAGO_TEST_DATABASE_URL` ต้องชี้ hostname เดียวกันและฐาน `coago_test`; ไม่เลือกฐานหรือ endpoint ของ production
+- ยืนยันชื่อฐานผ่าน PostgreSQL และทำ migration ของฐานทดสอบก่อนเปลี่ยน Hyperdrive
 
 - ตรวจชื่อ channel ให้ตรง COAGO Test เท่านั้น
 - ไม่ overwrite Worker ชื่อซ้ำที่ไม่มี ownership marker ของ repository นี้

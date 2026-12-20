@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { withDatabase } from "@coago/db";
 import { postgresAuthStore } from "../../apps/api/src/auth/store";
 import { hash } from "../../apps/api/src/auth/crypto";
-import { parseTestOrigin } from "../remote/config";
+import { requirePilotDatabase } from "./target";
 import { tripSmoke, type SmokeActor } from "../trip-smoke";
 async function main() {
   const app = process.env.COAGO_STAGING_URL;
@@ -14,7 +14,7 @@ async function main() {
     "STAGING_ORIGIN_INVALID",
   );
   const database = process.env.COAGO_TEST_DATABASE_URL ?? "";
-  parseTestOrigin(database);
+  requirePilotDatabase(database, process.env.COAGO_STAGING_DATABASE_HOST);
   const direct = new URL(database);
   direct.searchParams.delete("channel_binding");
   direct.searchParams.set("sslmode", "verify-full");

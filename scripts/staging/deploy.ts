@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { parseTestOrigin } from "../remote/config";
+import { requirePilotDatabase } from "./target";
 const workerName = "coago-line-test";
 const owner = "petchsnowa/coago-ride:line-login-test";
 function required(name: string) {
@@ -87,7 +87,10 @@ async function main() {
   mask(database);
   if (channel !== "2012503801")
     throw new Error("EXPECTED_COAGO_TEST_LINE_CHANNEL");
-  const origin = parseTestOrigin(database);
+  const origin = requirePilotDatabase(
+    database,
+    process.env.COAGO_STAGING_DATABASE_HOST,
+  );
   mask(origin.password);
   const { subdomain } = await cf<{ subdomain: string }>("/workers/subdomain");
   if (!/^[a-z\d-]+$/i.test(subdomain))
@@ -123,6 +126,32 @@ async function main() {
   let created = false,
     uploadStarted = false;
   try {
+    const direct = new URL(database);
+    direct.searchParams.delete("sslmode");
+    direct.searchParams.delete("channel_binding");
+    const client = new pg.Client({
+      connectionString: direct.href,
+      ssl: { rejectUnauthorized: true },
+      connectionTimeoutMillis: 15000,
+      statement_timeout: 15000,
+    });
+    try {
+      await client.connect();
+      const current = await client.query<{ name: string }>(
+        "SELECT current_database() AS name",
+      );
+      assert.equal(
+        current.rows[0]?.name,
+        "coago_test",
+        "STAGING_DATABASE_TARGET_MISMATCH",
+      );
+      await migrate(drizzle(client), {
+        migrationsFolder: "packages/db/migrations",
+      });
+      console.log("STAGING_TEST_DATABASE_MIGRATED");
+    } finally {
+      await client.end();
+    }
     if (matches[0]) {
       hyperdrive = matches[0];
       await cf(`/hyperdrive/configs/${hyperdrive.id}`, {
@@ -145,24 +174,6 @@ async function main() {
       created = true;
     }
     assert(/^[a-f\d]{32}$/.test(hyperdrive.id), "HYPERDRIVE_ID_INVALID");
-    const direct = new URL(database);
-    direct.searchParams.delete("sslmode");
-    direct.searchParams.delete("channel_binding");
-    const client = new pg.Client({
-      connectionString: direct.href,
-      ssl: { rejectUnauthorized: true },
-      connectionTimeoutMillis: 15000,
-      statement_timeout: 15000,
-    });
-    try {
-      await client.connect();
-      await migrate(drizzle(client), {
-        migrationsFolder: "packages/db/migrations",
-      });
-      console.log("STAGING_TEST_DATABASE_MIGRATED");
-    } finally {
-      await client.end();
-    }
     const directory = join(required("RUNNER_TEMP"), "coago-line-staging");
     await mkdir(directory, { recursive: true });
     const config = join(directory, "wrangler.json"),

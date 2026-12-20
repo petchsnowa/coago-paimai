@@ -123,9 +123,9 @@ export function authRoutes(overrides: Partial<AuthDependencies> = {}) {
       const old = getCookie(c, sessionCookie);
       if (validToken(old)) await store.deleteSession(await hash(old));
       setCookie(c, sessionCookie, token, { ...cookie, maxAge: 86400 });
-      return c.redirect("/");
+      return c.redirect("/paimai");
     } catch {
-      return c.redirect("/?auth=failed");
+      return c.redirect("/paimai?auth=failed");
     }
   });
   app.get("/me", async (c) => {

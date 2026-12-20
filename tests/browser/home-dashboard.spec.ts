@@ -19,7 +19,7 @@ test("home has six readable shortcuts without displaying staff controls", async 
           : { trips: [], nextCursor: null },
     }),
   );
-  await page.goto("/");
+  await page.goto("/paimai");
   await expect(
     page
       .getByRole("navigation", { name: "ทางลัดการใช้บริการ" })
@@ -150,7 +150,7 @@ test("dashboard shortcuts open header tools and duplicate lower cards are gone",
   await page.route("**/health/ready", (r) =>
     r.fulfill({ json: { status: "ready" } }),
   );
-  await page.goto("/");
+  await page.goto("/paimai");
   await expect(page.locator(".home-previews, .bottom-menu")).toHaveCount(0);
   await page.getByRole("link", { name: /^ตั้งค่าตำแหน่ง เปิดตำแหน่ง/ }).click();
   await expect(
@@ -231,7 +231,7 @@ test("public activity uses real aggregate totals and opens the next trip for a d
               : { trips: [], nextCursor: null },
     });
   });
-  await page.goto("/");
+  await page.goto("/paimai");
   const board = page.getByRole("region", { name: "ภาพรวมการร่วมเดินทาง" });
   await expect(board).toContainText("3 เที่ยว · 2 คัน · ว่าง 7 ที่นั่ง");
   await expect(board).toContainText("คำขอรอร่วมทางไปเชียงใหม่ 2 คำขอ");
@@ -270,7 +270,7 @@ test("activity errors show retry rather than fabricated zero counts", async ({
           json: p === "/api/auth/me" ? anon : { trips: [], nextCursor: null },
         });
   });
-  await page.goto("/");
+  await page.goto("/paimai");
   const board = page.getByRole("region", { name: "ภาพรวมการร่วมเดินทาง" });
   await expect(board).toContainText("ยังโหลดภาพรวมไม่ได้");
   await expect(board.locator(".activity-totals")).toHaveCount(0);

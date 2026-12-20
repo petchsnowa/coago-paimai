@@ -46,7 +46,7 @@ export default function MemberAccount() {
     <main className="member-account-page">
       <nav>
         <a href="/">COAGO</a>
-        <a href="/">กลับหน้าผู้ใช้</a>
+        <a href="/paimai">กลับไป Paimai</a>
       </nav>
       <h1>ข้อมูลสมาชิกและรถของฉัน</h1>
       <AuthPanel onAccountChange={setAccount} />

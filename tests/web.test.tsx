@@ -9,6 +9,7 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../apps/web/src/App";
 afterEach(() => {
+  window.history.replaceState({}, "", "/");
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -42,6 +43,7 @@ it("shows loading, failure and successful retry", async () => {
           )
         : fetch(url, init),
   );
+  window.history.replaceState({}, "", "/paimai");
   render(<App />);
   fireEvent.click(screen.getByText("สถานะระบบ", { selector: "summary" }));
   fireEvent.click(
@@ -86,6 +88,7 @@ it("times out and re-enables retry", async () => {
             ),
           ),
   );
+  window.history.replaceState({}, "", "/paimai");
   render(<App />);
   fireEvent.click(screen.getByText("สถานะระบบ", { selector: "summary" }));
   fireEvent.click(

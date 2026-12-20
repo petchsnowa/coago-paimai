@@ -10,7 +10,9 @@ export default function HomeServices() {
             <span className="services-hub__wordmark">Paimai · ไปด้วยสิ</span>
             <h3>หารถร่วมทาง</h3>
             <p>ค้นหาเที่ยว หรือเสนอที่นั่ง</p>
-            <a className="services-hub__button" href="#find-trips">ค้นหาเที่ยวรถ</a>
+            <a className="services-hub__button" href="/paimai">
+              เข้า Paimai
+            </a>
           </div>
           <svg viewBox="0 0 170 120" aria-hidden="true"><path fill="#b7c9e4" d="M0 100Q42 23 92 72q34-57 78-26v74H0z"/><path fill="#2d4b72" d="M100 74l70 12v34H18z"/><path stroke="#dbe7f6" strokeWidth="3" d="m84 104 16-5m18-6 16-5"/><path fill="#52759d" stroke="#193251" strokeWidth="3" d="M28 83v-9q0-9 12-13l15-22q3-5 12-5h43q9 0 14 6l16 21q12 4 12 13v18H28z"/><path fill="#edf1f7" d="m50 61 12-19h23v19zm41-19h20q5 0 8 5l11 14H91z"/><path stroke="#101a2f" strokeWidth="7" strokeLinecap="round" d="M41 79h12m76 0h13"/><circle cx="55" cy="91" r="12" fill="#101a2f"/><circle cx="129" cy="91" r="12" fill="#101a2f"/><circle cx="55" cy="91" r="5" fill="#b7c9e4"/><circle cx="129" cy="91" r="5" fill="#b7c9e4"/></svg>
         </section>

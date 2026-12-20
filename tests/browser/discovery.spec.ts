@@ -75,7 +75,7 @@ async function prepare(
       json: { trips: mode === "empty" ? [] : [trip], nextCursor: null },
     });
   });
-  await page.goto("/");
+  await page.goto("/paimai");
   return { queries };
 }
 async function search(page: Page) {

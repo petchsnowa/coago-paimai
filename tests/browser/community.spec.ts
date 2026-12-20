@@ -221,7 +221,7 @@ test("LINE preferences require configuration and explicit consent; palette has r
   await expect(
     page.getByText("ระบบยังไม่เปิดส่งข้อความ", { exact: false }),
   ).toBeVisible();
-  await page.goto("/");
+  await page.goto("/paimai");
   const tile = page.locator(".dashboard-tile").first();
   await expect(tile).toBeVisible();
   expect(await tile.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(

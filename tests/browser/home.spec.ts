@@ -11,7 +11,7 @@ test("home and readiness interaction", async ({ page }) => {
   await page.route("**/api/discovery/trips/upcoming", (r) =>
     r.fulfill({ json: { trips: [], nextCursor: null } }),
   );
-  await page.goto("/");
+  await page.goto("/paimai");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "วันนี้จะไปที่ไหน",
   );

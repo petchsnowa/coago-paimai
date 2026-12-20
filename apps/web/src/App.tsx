@@ -13,8 +13,46 @@ import SearchTrips from "./SearchTrips";
 const MemberAccount = lazy(() => import("./MemberAccount"));
 const AdminPage = lazy(() => import("./AdminPage"));
 import { siteSettingsSchema, type SiteSettings } from "@coago/contracts";
+const legacyPaimaiAnchors = new Set([
+  "#find-trips",
+  "#my-journeys",
+  "#wanted-board",
+  "#my-account",
+  "#location-settings",
+  "#closed-title",
+]);
+
+function LegacyPaimaiLink() {
+  useEffect(() => {
+    window.location.replace(`/paimai${location.search}${location.hash}`);
+  }, []);
+  return (
+    <main>
+      <p role="status">กำลังเปิด Paimai…</p>
+    </main>
+  );
+}
+
 export default function App() {
-  if (/^\/ridekodai\/?$/.test(window.location.pathname)) return <RideKoDaiDemo />;
+  if (window.location.pathname === "/") {
+    if (
+      legacyPaimaiAnchors.has(location.hash) ||
+      new URLSearchParams(location.search).get("auth") === "failed"
+    ) {
+      return <LegacyPaimaiLink />;
+    }
+    return (
+      <main className="coago-home">
+        <header className="hero">
+          <h1>COAGO</h1>
+          <p className="intro">ไปด้วยกัน</p>
+        </header>
+        <HomeServices />
+      </main>
+    );
+  }
+  if (/^\/ridekodai\/?$/.test(window.location.pathname))
+    return <RideKoDaiDemo />;
   if (window.location.pathname === "/account")
     return (
       <Suspense fallback={<main>กำลังโหลดข้อมูลสมาชิก…</main>}>
@@ -161,7 +199,6 @@ function UserPage() {
           </div>
         </section>
       </UserHeader>
-      {window.location.pathname === "/" && <HomeServices />}
       <HomeDashboard account={account} site={site}>
         <div id="find-trips" />
         {site?.serviceOpen ? (

@@ -1,8 +1,18 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap");
 :root {
+  --canvas: #f7f9fd;
+  --ink: #101a2f;
+  --brand: #193251;
+  --tint: #edf1f7;
+  --hover: #dbe7f6;
+  --highlight: #b7c9e4;
+  --focus: #006caf;
+  --border: #a4b3c8;
+  --muted: #46566e;
+
   font-family: "Noto Sans Thai Looped", sans-serif;
-  color: var(--onyx);
-  background: var(--porcelain);
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
 }
 * {
@@ -55,7 +65,7 @@ h1 {
   margin: 20px 0;
 }
 h1 span {
-  color: var(--onyx);
+  color: var(--ink);
 }
 .intro {
   font-size: 19px;
@@ -66,7 +76,7 @@ h1 span {
   display: flex;
   align-items: center;
   gap: 24px;
-  background: var(--lime-soft);
+  background: var(--tint);
   border-radius: 20px;
   padding: 28px;
   margin-top: 40px;
@@ -82,7 +92,7 @@ h1 span {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  background: var(--porcelain);
+  background: var(--canvas);
   border: 1px solid var(--border);
   border-radius: 24px;
   padding: 32px;
@@ -103,7 +113,7 @@ h2 {
 }
 button {
   font: inherit;
-  background: var(--onyx);
+  background: var(--ink);
   color: white;
   border: 0;
   border-radius: 12px;
@@ -117,7 +127,7 @@ button:disabled {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--onyx);
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 footer {
@@ -159,7 +169,7 @@ footer {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  background: var(--lime-soft);
+  background: var(--tint);
   border: 1px solid var(--border);
   border-radius: 24px;
   padding: 32px;
@@ -176,7 +186,7 @@ footer {
 }
 .line-login {
   display: block;
-  background: #06c755;
+  background: #007638;
   color: #fff;
   text-align: center;
   font-weight: 600;
@@ -185,10 +195,10 @@ footer {
   text-decoration: none;
 }
 .line-login:hover {
-  background: #05ad49;
+  background: #006331;
 }
 .line-login:focus-visible {
-  outline: 3px solid var(--onyx);
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 .account .welcome {
@@ -200,7 +210,7 @@ footer {
   margin-top: 8px;
   background: transparent;
   border: 1px solid var(--border);
-  color: var(--onyx);
+  color: var(--ink);
 }
 .account [role="alert"] {
   color: #914126;
@@ -275,11 +285,11 @@ footer {
 .trip-field select,
 .trip-field textarea {
   font: inherit;
-  color: var(--onyx);
+  color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 9px;
   padding: 12px;
-  background: var(--porcelain);
+  background: var(--canvas);
   width: 100%;
   min-width: 0;
 }
@@ -288,7 +298,7 @@ footer {
   resize: vertical;
 }
 .trip-field :focus-visible {
-  outline: 2px solid var(--onyx);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .trip-field [aria-invalid="true"] {
@@ -342,14 +352,14 @@ footer {
   gap: 18px;
 }
 .trip-card {
-  background: var(--porcelain);
+  background: var(--canvas);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 24px;
   overflow-wrap: anywhere;
 }
 .trip-card.cancelled {
-  background: var(--lime-soft);
+  background: var(--tint);
 }
 .trip-card-top {
   display: flex;
@@ -370,7 +380,7 @@ footer {
   font-size: 11px;
   padding: 5px 10px;
   border-radius: 20px;
-  background: var(--lime-soft);
+  background: var(--tint);
   white-space: nowrap;
 }
 .trip-status.cancelled {
@@ -413,7 +423,7 @@ footer {
   font-size: 14px;
 }
 .trip-notice {
-  background: var(--lime-soft);
+  background: var(--tint);
   padding: 14px 18px;
   border-radius: 9px;
   font-size: 14px;
@@ -421,7 +431,7 @@ footer {
 .trip-empty {
   padding: 26px;
   border-radius: 18px;
-  background: var(--lime-soft);
+  background: var(--tint);
   color: var(--muted);
   font-size: 14px;
 }
@@ -515,12 +525,12 @@ footer {
   padding: 28px;
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: var(--porcelain);
-  color: var(--onyx);
+  background: var(--canvas);
+  color: var(--ink);
   overflow-y: auto;
 }
 .trip-dialog::backdrop {
-  background: rgb(19 47 42 / 50%);
+  background: rgb(16 26 47 / 52%);
 }
 .detail-header {
   display: grid;
@@ -600,7 +610,7 @@ footer {
   line-height: 1.7;
 }
 .board-search-link {
-  color: var(--onyx);
+  color: var(--ink);
   font-size: 14px;
   white-space: nowrap;
 }
@@ -687,12 +697,12 @@ footer {
 .request-action {
   margin: 24px 0;
   padding: 20px;
-  background: var(--lime-soft);
+  background: var(--tint);
   border-radius: 14px;
   font-size: 14px;
 }
 .request-action a {
-  color: var(--onyx);
+  color: var(--ink);
   font-weight: 600;
 }
 .request-action p {
@@ -711,7 +721,7 @@ footer {
   width: auto;
 }
 .request-tabs button[aria-pressed="true"] {
-  background: var(--onyx);
+  background: var(--ink);
   color: #fff;
 }
 .request-list {
@@ -722,7 +732,7 @@ footer {
 .ride-request-card {
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--porcelain);
+  background: var(--canvas);
   padding: 24px;
   overflow-wrap: anywhere;
 }
@@ -735,8 +745,8 @@ footer {
   font-size: 13px;
   border-radius: 20px;
   padding: 6px 12px;
-  background: var(--mustard);
-  color: var(--onyx);
+  background: var(--hover);
+  color: var(--ink);
   white-space: nowrap;
 }
 .request-status.cancelled {
@@ -766,8 +776,8 @@ footer {
   }
 }
 .request-status.accepted {
-  background: var(--lime-soft);
-  color: var(--onyx);
+  background: var(--tint);
+  color: var(--ink);
 }
 .request-status.rejected {
   background: #eee1dc;
@@ -806,8 +816,8 @@ footer {
 .admin-panel {
   margin-block: 3rem;
   padding: clamp(1rem, 3vw, 2rem);
-  background: var(--porcelain);
-  border: 2px solid var(--onyx);
+  background: var(--canvas);
+  border: 2px solid var(--ink);
   border-radius: 1.5rem;
 }
 .admin-tabs {
@@ -817,7 +827,7 @@ footer {
   margin-block: 1.5rem;
 }
 .admin-tabs button[aria-pressed="true"] {
-  background: var(--onyx);
+  background: var(--ink);
   color: #fff;
 }
 .admin-kpis {
@@ -826,7 +836,7 @@ footer {
   gap: 1rem;
 }
 .admin-kpis > div {
-  background: var(--lime-soft);
+  background: var(--tint);
   padding: 1.3rem;
   border-radius: 1rem;
   display: grid;
@@ -852,7 +862,7 @@ footer {
   margin-top: 0;
 }
 .admin-confirm {
-  background: var(--mustard);
+  background: var(--hover);
 }
 .admin-confirm label,
 .admin-settings label {
@@ -920,8 +930,8 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.7rem 0.85rem;
-  color: var(--onyx);
-  background: var(--porcelain);
+  color: var(--ink);
+  background: var(--canvas);
 }
 textarea {
   min-height: 110px;
@@ -938,15 +948,15 @@ input[type="file"]::file-selector-button {
   border-radius: 6px;
   padding: 0.35rem 0.65rem;
   margin-right: 0.7rem;
-  background: var(--lime-soft);
-  color: var(--onyx);
+  background: var(--tint);
+  color: var(--ink);
 }
 input[type="checkbox"],
 input[type="radio"] {
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  accent-color: var(--onyx);
+  accent-color: var(--ink);
 }
 label:has(> input[type="checkbox"]),
 label:has(> input[type="radio"]) {
@@ -956,7 +966,7 @@ label:has(> input[type="radio"]) {
   font-weight: 400;
 }
 :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--onyx);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .form-grid,
@@ -995,7 +1005,7 @@ label:has(> input[type="radio"]) {
   grid-column: 1 / -1;
 }
 .form-card {
-  background: var(--porcelain);
+  background: var(--canvas);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: clamp(1.1rem, 3vw, 2rem);
@@ -1009,7 +1019,7 @@ label:has(> input[type="radio"]) {
   border: 1px dashed var(--border);
   border-radius: 12px;
   padding: 1rem;
-  background: var(--porcelain);
+  background: var(--canvas);
 }
 .form-card article {
   border: 1px solid var(--border);
@@ -1075,28 +1085,28 @@ legend {
   min-height: 175px;
   padding: 1.4rem;
   border-radius: 18px;
-  background: var(--onyx);
-  color: #fff;
+  background: var(--tint);
+  color: var(--ink);
   text-decoration: none;
-  border: 1px solid var(--onyx);
+  border: 1px solid var(--border);
   font-size: 1rem;
   font-weight: 400;
   transition: background 0.15s;
 }
 .dashboard-grid .dashboard-tile:hover {
-  background: #246752;
+  background: var(--hover);
 }
 .dashboard-tile svg {
   width: 42px;
   height: 38px;
   margin-bottom: 0.7rem;
-  color: #d8e9ca;
+  color: var(--brand);
 }
 .dashboard-tile strong {
   font-size: 1.2rem;
 }
 .dashboard-tile span {
-  color: #e0eadd;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 .location-card {
@@ -1105,7 +1115,7 @@ legend {
   align-items: center;
   gap: 2rem;
   padding: 1.5rem;
-  background: var(--lime-soft);
+  background: var(--tint);
   border: 1px solid var(--border);
   border-radius: 18px;
   margin: 2rem 0;
@@ -1129,7 +1139,7 @@ legend {
 }
 .home-preview {
   overflow: hidden;
-  background: var(--porcelain);
+  background: var(--canvas);
   border: 1px solid var(--border);
   border-radius: 18px;
 }
@@ -1141,12 +1151,12 @@ legend {
   overflow-wrap: anywhere;
 }
 .home-preview a {
-  color: var(--onyx);
+  color: var(--ink);
   font-weight: 600;
 }
 .preview-image {
   height: 180px;
-  background: var(--lime-soft);
+  background: var(--tint);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1175,7 +1185,7 @@ legend {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1rem 0.5rem;
-  background: var(--porcelain);
+  background: var(--canvas);
 }
 .user-home .site-closed h1 {
   font-size: clamp(1.8rem, 4vw, 2.7rem);
@@ -1265,7 +1275,7 @@ legend {
 .top-menu-tool > summary {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--onyx);
+  color: var(--ink);
   padding: 0.6rem 0.2rem;
   text-decoration: none;
   cursor: pointer;
@@ -1288,7 +1298,7 @@ legend {
   font-size: 0.7rem;
 }
 .top-menu-tool[open] > summary {
-  color: var(--onyx);
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.3rem;
 }
@@ -1302,8 +1312,8 @@ legend {
   padding: 1.4rem;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--porcelain);
-  box-shadow: 0 12px 36px var(--onyx) 1f;
+  background: var(--canvas);
+  box-shadow: 0 12px 36px var(--ink) 1f;
 }
 .top-menu-panel .location-card,
 .top-menu-panel .account,
@@ -1360,7 +1370,7 @@ legend {
     display: block;
     padding: 0.7rem;
     border-radius: 8px;
-    background: var(--lime-soft);
+    background: var(--tint);
   }
   .top-menu-panel {
     position: static;
@@ -1374,7 +1384,7 @@ legend {
   margin: 2rem 0;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--border);
-  background: var(--porcelain);
+  background: var(--canvas);
   border-radius: 20px;
 }
 .activity-heading {
@@ -1398,7 +1408,7 @@ legend {
 }
 .activity-totals > div {
   padding: 1.2rem;
-  background: var(--lime-soft);
+  background: var(--tint);
   border-radius: 12px;
   display: grid;
   gap: 0.4rem;
@@ -1450,64 +1460,49 @@ legend {
   display: block;
 }
 
-:root {
-  --porcelain: #fdfcf8;
-  --onyx: #111111;
-  --lime-moss: #8db600;
-  --mustard: #ffd84d;
-  --lime-soft: color-mix(in srgb, var(--lime-moss) 12%, var(--porcelain));
-  --border: color-mix(in srgb, var(--onyx) 22%, var(--porcelain));
-  --muted: color-mix(in srgb, var(--onyx) 72%, var(--porcelain));
+/* The separately branded RideKoDai preview keeps its original shared colors. */
+:root:has(.services-hub__demo) {
+  --canvas: #fdfcf8;
+  --ink: #111111;
+  --border: color-mix(in srgb, var(--ink) 22%, var(--canvas));
 }
 body {
-  background: var(--porcelain);
-  color: var(--onyx);
+  background: var(--canvas);
+  color: var(--ink);
 }
 button {
-  background: var(--onyx);
-  color: var(--porcelain);
+  background: var(--ink);
+  color: var(--canvas);
 }
 button:hover:not(:disabled) {
-  background: var(--mustard);
-  color: var(--onyx);
+  background: var(--hover);
+  color: var(--ink);
 }
 button.secondary {
-  background: var(--porcelain);
-  color: var(--onyx);
+  background: var(--canvas);
+  color: var(--ink);
   border-color: var(--border);
-}
-.dashboard-grid .dashboard-tile {
-  background: var(--lime-moss);
-  color: var(--onyx);
-  border-color: var(--onyx);
-}
-.dashboard-grid .dashboard-tile:hover {
-  background: var(--mustard);
-}
-.dashboard-tile svg,
-.dashboard-tile span {
-  color: var(--onyx);
 }
 .badge,
 .request-status.pending {
-  background: var(--mustard);
-  color: var(--onyx);
+  background: var(--hover);
+  color: var(--ink);
 }
 .admin-tabs button[aria-pressed="true"] {
-  background: var(--onyx);
-  color: var(--porcelain);
+  background: var(--ink);
+  color: var(--canvas);
 }
 .top-menu-items > a,
 .top-menu-tool > summary,
 .top-menu-tool[open] > summary {
-  color: var(--onyx);
+  color: var(--ink);
 }
 .activity-totals > div {
-  background: var(--lime-soft);
-  border-top: 4px solid var(--lime-moss);
+  background: var(--tint);
+  border-top: 4px solid var(--highlight);
 }
 :where(a, button, input, select, textarea, summary):focus-visible {
-  outline-color: var(--onyx);
+  outline-color: var(--focus);
 }
 .journey-form {
   display: grid;
@@ -1544,7 +1539,7 @@ button.secondary {
   max-height: 420px;
   object-fit: contain;
   border-radius: 12px;
-  background: var(--onyx);
+  background: var(--ink);
   margin: 1rem auto;
 }
 .camera-portrait video {
@@ -1562,12 +1557,12 @@ button.secondary {
   white-space: normal;
 }
 .face-liveness .amplify-button--primary {
-  background: var(--onyx);
-  color: var(--porcelain);
+  background: var(--ink);
+  color: var(--canvas);
 }
 .face-liveness .amplify-button--primary:hover {
-  background: var(--mustard);
-  color: var(--onyx);
+  background: var(--hover);
+  color: var(--ink);
 }
 .face-liveness :is(.amplify-button, .amplify-text, .amplify-heading) {
   font-family: inherit;

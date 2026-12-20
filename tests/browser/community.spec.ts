@@ -225,10 +225,10 @@ test("LINE preferences require configuration and explicit consent; palette has r
   const tile = page.locator(".dashboard-tile").first();
   await expect(tile).toBeVisible();
   expect(await tile.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(
-    "rgb(141, 182, 0)",
+    "rgb(237, 241, 247)",
   );
   expect(await tile.evaluate((e) => getComputedStyle(e).color)).toBe(
-    "rgb(17, 17, 17)",
+    "rgb(16, 26, 47)",
   );
   await page.screenshot({
     path: test.info().outputPath("coago-theme.png"),
@@ -238,5 +238,5 @@ test("LINE preferences require configuration and explicit consent; palette has r
     await page
       .locator("body")
       .evaluate((e) => getComputedStyle(e).backgroundColor),
-  ).toBe("rgb(253, 252, 248)");
+  ).toBe("rgb(247, 249, 253)");
 });

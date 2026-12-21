@@ -1,6 +1,6 @@
 .services-hub { color: #101a2f; margin-block: 1rem; }
 .services-hub h2, .services-hub h3 { margin: 0 0 .35rem; line-height: 1.25; }
-.services-hub__choices { display: grid; gap: .75rem; }
+.services-hub__choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .services-hub__card {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 30%);
   align-items: center; gap: .25rem; padding: clamp(.875rem, 3vw, 1.25rem);
@@ -23,4 +23,3 @@
 .services-hub__demo .services-hub__card { grid-template-columns: 1fr; }
 .services-hub__demo dl { display: grid; grid-template-columns: 1fr auto; gap: .4rem 1rem; margin: 0; }
 .services-hub__demo dd { margin: 0; }
-@media (min-width: 760px) { .services-hub__choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

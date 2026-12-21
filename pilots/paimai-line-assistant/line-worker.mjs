@@ -3,8 +3,8 @@ const PATH='/line/paimai-test/webhook';
 const USER=/^U[0-9a-f]{32}$/i;
 const LIMIT=65536;
 const enc=new TextEncoder();
-const welcome='ผู้ช่วย Paimai รุ่นทดลองครับ เลือกคำถามด้านล่าง หรือพิมพ์ “ถาม AI” ตามด้วยคำถาม เช่น “ถาม AI หาเที่ยวรถ”';
-const buttons=[['หาเที่ยวรถ','ถาม AI หาเที่ยวรถ'],['ลงเที่ยวรถ','ถาม AI ลงเที่ยวรถ'],['ยกเลิกคำขอ','ถาม AI ยกเลิกคำขอ'],['คุยกับแอดมิน','ถาม AI คุยกับแอดมิน']];
+const welcome='ผู้ช่วย Paimai รุ่นทดลองครับ เลือกคำถามด้านล่าง หรือพิมพ์ “ถาม AI” ตามด้วยคำถาม เช่น “ถาม AI หารถ”';
+const buttons=[['หารถ','ถาม AI หารถ'],['แชร์ที่นั่งรถ','ถาม AI แชร์ที่นั่งรถ'],['ยกเลิกคำขอ','ถาม AI ยกเลิกคำขอ'],['คุยกับแอดมิน','ถาม AI คุยกับแอดมิน']];
 function status(code){return new Response(null,{status:code,headers:{'cache-control':'no-store'}})}
 async function readLimited(request){
  const reader=request.body?.getReader();if(!reader)return new Uint8Array();
@@ -30,11 +30,11 @@ function classify(q){
  if(/บัตรประชาชน|เลขบัตร|รหัสผ่าน|พาสปอร์ต|ใบขับขี่|เบอร์โทร|\botp\b|\d{8,}|[^\s@]+@[^\s@]+\.[^\s@]+/i.test(q))return {text:'ไม่ต้องส่งเอกสาร เลขบัตร รหัส หรือเบอร์โทรในแชตครับ'};
  if(/แอดมิน|เจ้าหน้าที่/.test(q))return {text:'หากต้องการคุยกับแอดมิน ให้พิมพ์ข้อความใหม่ในแชตนี้โดยไม่ขึ้นต้นด้วย “ถาม AI” บอทจะไม่ตอบแทนคนครับ'};
  if(/ราคา|เท่า(ไร|ไหร่)|โอน|ชำระ|จ่ายเงิน|มัดจำ/.test(q))return {text:'รอบทดลองไม่มีค่าโดยสารหรือการรับเงินในแชตครับ'};
+ if(/แชร์ที่นั่งรถ|ลงเที่ยว|ประกาศรถ|ประกาศเที่ยว/.test(q))return {topic:'post'};
  if(/ที่นั่ง|มีรถ.*ไหม|มีเที่ยว.*ไหม|จองได้ไหม/.test(q))return {topic:'availability'};
  if(/ยกเลิก/.test(q))return {topic:'cancel'};
- if(/ลงเที่ยว|ประกาศรถ|ประกาศเที่ยว/.test(q))return {topic:'post'};
  if(/หาเที่ยว|หารถ|ขอร่วมทาง|ค้นหา|ไปปาย|กลับกรุงเทพ/.test(q))return {topic:'find'};
- return {text:'ผมยังไม่มีคำตอบที่ยืนยันได้ ลองถามเรื่องหาเที่ยว ลงเที่ยว หรือยกเลิกครับ'};
+ return {text:'ผมยังไม่มีคำตอบที่ยืนยันได้ ลองถามเรื่องหารถ แชร์ที่นั่งรถ หรือยกเลิกครับ'};
 }
 export async function handleWebhook(req,env,{answer,reply,defer}){
  let url;try{url=new URL(req.url)}catch{return status(404)}

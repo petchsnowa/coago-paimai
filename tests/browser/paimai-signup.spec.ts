@@ -35,6 +35,7 @@ test("LINE cancellation returns to Paimai and allows another attempt", async ({
   const account = page.locator("#my-account");
   const menu = page.getByRole("button", { name: /^เมนู/ });
   async function revealAccount() {
+    await expect(account).toBeAttached();
     if (await menu.isVisible()) {
       if ((await menu.getAttribute("aria-expanded")) === "false") {
         await menu.click();
@@ -49,7 +50,7 @@ test("LINE cancellation returns to Paimai and allows another attempt", async ({
   await revealAccount();
   await signIn.click();
   await expect(page).toHaveURL(/\/paimai\?auth=failed$/);
-  await revealAccount();
+  await expect(account.getByRole("alert")).toBeVisible();
   await expect(account.getByRole("alert")).toHaveText(
     "เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง",
   );

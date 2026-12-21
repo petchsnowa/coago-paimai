@@ -47,3 +47,23 @@ test("Paimai shares its navy palette across the menu, trip and account views", a
   );
   await expect(page.locator(".services-hub__demo")).toBeVisible();
 });
+
+test("Coago home stacks Paimai above RideKoDai without changing their links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const rides = page.locator(".services-hub__card--rides");
+  const food = page.locator(".services-hub__card--food");
+  await expect(rides).toBeVisible();
+  await expect(food).toBeVisible();
+  await expect(rides.getByRole("link")).toHaveAttribute("href", "/paimai");
+  await expect(food.getByRole("link")).toHaveAttribute("href", "/ridekodai");
+
+  const first = await rides.boundingBox();
+  const second = await food.boundingBox();
+  expect(first).not.toBeNull();
+  expect(second).not.toBeNull();
+  expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
+  expect(second!.x).toBeCloseTo(first!.x, 0);
+  expect(second!.width).toBeCloseTo(first!.width, 0);
+});

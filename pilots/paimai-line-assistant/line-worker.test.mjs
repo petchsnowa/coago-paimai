@@ -47,3 +47,31 @@ test('deployed entry shape sends only a LINE reply for FAQ-only pilot; no AI cal
   assert.match(calls[0].payload.messages[0].text,/ไม่แสดงที่นั่งสด/);
  } finally { globalThis.fetch=original }
 });
+
+test('seat sharing asks how to post, not whether seats are available',async()=>{
+ const s=io();await handleWebhook(req([event('ถาม AI แชร์ที่นั่งรถ')]),env,s);
+ assert.deepEqual(s.topics,['post']);
+});
+test('seat availability stays distinct from posting',async()=>{
+ const s=io();await handleWebhook(req([event('ถาม AI มีที่นั่งว่างไหม')]),env,s);
+ assert.deepEqual(s.topics,['availability']);
+});
+test('search command works but ordinary chat stays with the admin',async()=>{
+ const s=io();await handleWebhook(req([event('ถาม AI หารถ'),event('แชร์ที่นั่งรถ')]),env,s);
+ assert.deepEqual(s.topics,['find']);
+ assert.equal(s.replies.length,1);
+});
+test('FAQ replies and suggestions match the two new menu labels',async()=>{
+ const worker=(await import('./line-worker.mjs')).default;
+ const original=globalThis.fetch,calls=[],jobs=[];
+ try{
+  globalThis.fetch=async(url,opts)=>{calls.push(JSON.parse(opts.body));return new Response(null,{status:200})};
+  const r=await worker.fetch(req([event('ถาม AI หารถ'),{...event('ถาม AI แชร์ที่นั่งรถ'),replyToken:'fixture-post-token'}]),{...env,PAIMAI_LINE_TOKEN:'fake-line-key'},{waitUntil:p=>jobs.push(p)});
+  assert.equal(r.status,200);await Promise.all(jobs);
+  const replies=Object.fromEntries(calls.map(x=>[x.replyToken,x.messages[0]]));
+  assert.match(replies['fixture-reply-token'].text,/“หารถ”/);
+  assert.match(replies['fixture-post-token'].text,/“แชร์ที่นั่งรถ”/);
+  const labels=replies['fixture-post-token'].quickReply.items.map(x=>x.action.label);
+  assert.ok(labels.includes('หารถ')&&labels.includes('แชร์ที่นั่งรถ'));
+ } finally{globalThis.fetch=original}
+});

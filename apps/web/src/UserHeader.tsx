@@ -18,7 +18,9 @@ export default function UserHeader({
   memberStatus: boolean;
   children: React.ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const loginFailed =
+    new URLSearchParams(location.search).get("auth") === "failed";
+  const [expanded, setExpanded] = useState(loginFailed);
   const header = useRef<HTMLElement>(null);
   useEffect(() => {
     function reveal(hash: string) {
@@ -126,10 +128,7 @@ export default function UserHeader({
             className="top-menu-tool"
             name="user-header-tools"
             id="my-account"
-            open={
-              new URLSearchParams(location.search).get("auth") === "failed" ||
-              undefined
-            }
+            open={loginFailed || undefined}
           >
             <summary>บัญชีของฉัน</summary>
             <div className="top-menu-panel">

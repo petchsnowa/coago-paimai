@@ -1,0 +1,10 @@
+name = "coago-paimai-assistant-test"
+main = "line-worker.mjs"
+compatibility_date = "2026-12-21"
+workers_dev = true
+preview_urls = false
+
+[vars]
+PAIMAI_BOT_MODE = "off"
+PAIMAI_BOT_HOST = ""
+PAIMAI_AI_FREE_MODELS = "[]"

@@ -1,3 +1,4 @@
+import { rememberTrip } from "./resumeTrip";
 import { useLocationAccess } from "./LocationAccess";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -25,8 +26,31 @@ export default function RideRequestAction({
     />
   ) : (
     <div className="request-action">
-      <p>เข้าสู่ระบบด้วย LINE เพื่อส่งคำขอร่วมเดินทาง 1 ที่นั่ง</p>
-      <a href="/api/auth/line/start">เข้าสู่ระบบเพื่อส่งคำขอ</a>
+      <p>
+        เข้าสู่ระบบด้วย LINE เพื่อส่งคำขอร่วมเดินทาง 1 ที่นั่ง
+        การเข้าสู่ระบบยังไม่ได้จองที่นั่ง
+      </p>
+      <p lang="en">
+        A LINE account is required for this pilot. You can browse without LINE;
+        other sign-in methods are not available yet. Signing in does not reserve
+        a seat.
+      </p>
+      {new URLSearchParams(window.location.search).get("auth") === "failed" && (
+        <p role="alert">
+          เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้งได้{" "}
+          <span lang="en">Sign-in was not completed. Please try again.</span>
+        </p>
+      )}
+      {account?.loginAvailable !== false ? (
+        <a href="/api/auth/line/start" onClick={() => rememberTrip(tripId)}>
+          เข้าสู่ระบบเพื่อส่งคำขอ
+        </a>
+      ) : (
+        <p role="status">
+          ระบบเข้าสู่ระบบยังไม่พร้อม{" "}
+          <span lang="en">Sign-in is currently unavailable.</span>
+        </p>
+      )}
     </div>
   );
 }

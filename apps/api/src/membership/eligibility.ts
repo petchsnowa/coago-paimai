@@ -61,7 +61,7 @@ export async function approvedTrip(
   )
     throw new MembershipError("vehicle_snapshot_mismatch");
   if (
-    calculateTripCost(input.safety.cost).pricePerSeatSatang !==
+    calculateTripCost(input.safety.cost).pricePerSeatSatang <
     input.contributionSatang
   )
     throw new MembershipError("cost_mismatch");

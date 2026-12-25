@@ -49,6 +49,46 @@ export default function MemberAccount() {
         <a href="/paimai">กลับไป Paimai</a>
       </nav>
       <h1>ข้อมูลสมาชิกและรถของฉัน</h1>
+      <section
+        className="form-card"
+        aria-label="คำแนะนำสมัครสมาชิก / Member registration"
+      >
+        <h2>
+          เตรียมข้อมูลก่อนสมัคร <span lang="en">/ Before signing up</span>
+        </h2>
+        <p>
+          ทั้งผู้โดยสารและผู้แชร์รถต้องถ่ายใบหน้าจากกล้องและยืนยันตัวตน
+          คนไทยใช้บัตรประชาชนหรือพาสปอร์ต ชาวต่างชาติใช้พาสปอร์ตที่ยังไม่หมดอายุ
+          ผู้แชร์รถต้องมีใบขับขี่และหลักฐานรถเพิ่มเติม
+        </p>
+        <p lang="en">
+          Passengers and drivers both need a camera portrait and identity
+          review. Thai citizens may use a Thai ID card or a passport;
+          international visitors need a valid passport. Drivers also need a
+          valid licence and vehicle evidence.
+        </p>
+        <p>ระบบต้องใช้ LINE ในการเข้าสู่ระบบ และยังไม่มีช่องทางสมัครแบบอื่น</p>
+        <p lang="en">
+          A LINE account is required. Other sign-in methods are not available
+          yet. Viewing trips does not require signing in. Use your international
+          phone number including country code when the form asks for contact
+          details.
+        </p>
+        {import.meta.env.VITE_APP_MODE !== "production" && (
+          <p role="note">
+            รุ่นทดสอบเท่านั้น ห้ามอัปโหลดบัตรประชาชน พาสปอร์ต หรือใบหน้าจริง{" "}
+            <span lang="en">
+              Do not upload real identity documents or face images in this test.
+            </span>
+          </p>
+        )}
+        <p className="field-help">
+          ไม่ส่งเอกสารในแชต LINE{" "}
+          <span lang="en">
+            Never send identity documents through LINE chat.
+          </span>
+        </p>
+      </section>
       <AuthPanel onAccountChange={setAccount} />
       {account?.user && (
         <AccountForm key={account.user.id} csrf={account.csrfToken} />

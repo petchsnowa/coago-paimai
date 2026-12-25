@@ -178,7 +178,7 @@ async function prepare(
   await page.locator("summary").filter({ hasText: "บัญชีของฉัน" }).click();
   await page
     .locator(".upcoming-card")
-    .getByRole("button", { name: /^ดูรายละเอียดเที่ยว/ })
+    .getByRole("button", { name: /^เลือกเที่ยว/ })
     .click();
   await expect(page.getByRole("dialog")).toContainText("Station A");
   return { keys };
@@ -337,17 +337,18 @@ test("driver accepts the last seat, owns the total and booked counts, and keeps 
     "ตอบรับแล้ว",
   );
   await expect(page.locator(".upcoming-card")).toHaveCount(0);
+  await page.getByText("รายละเอียดที่ส่งคำขอ", { exact: true }).click();
+  await expect(page.locator(".request-offer")).toContainText("Station A");
+  await page
+    .getByRole("region", { name: "คำขอร่วมเดินทาง", exact: true })
+    .screenshot({ path: test.info().outputPath("accepted-request.png") });
+  await page.goto("/paimai/post");
   await expect(page.locator(".trips .trip-card")).toContainText(
     "ตอบรับแล้ว 1 · ว่าง 0",
   );
   await expect(
     page.getByRole("button", { name: /^แก้ไขเที่ยว/ }),
   ).toBeDisabled();
-  await page.getByText("รายละเอียดที่ส่งคำขอ", { exact: true }).click();
-  await expect(page.locator(".request-offer")).toContainText("Station A");
-  await page
-    .getByRole("region", { name: "คำขอร่วมเดินทาง", exact: true })
-    .screenshot({ path: test.info().outputPath("accepted-request.png") });
 });
 test("driver rejects with a reason without consuming seats", async ({
   page,

@@ -119,7 +119,7 @@ export function LocationCard() {
         <p className="eyebrow">พร้อมเดินทางอย่างมั่นใจ</p>
         <h2 id="location-title">เปิดตำแหน่งก่อนใช้บริการ</h2>
         <p>
-          อนุญาตตำแหน่งก่อนบันทึกประกาศเที่ยวหรือส่งคำขอร่วมทาง
+          อนุญาตตำแหน่งก่อนบันทึกประกาศเที่ยว ส่งคำขอ ตอบรับ และเริ่มเดินทาง
           ค้นหาและดูข้อมูลได้ก่อนอนุญาต
         </p>
         <p className="field-help">
@@ -148,6 +148,36 @@ export function LocationCard() {
                 : "รออนุญาตจากคุณ")}
         </p>
       </div>
+    </section>
+  );
+}
+
+export function LocationReadyBanner() {
+  const { state, message, ensure } = useLocationAccess();
+  return (
+    <section
+      className="location-prerequisite"
+      data-ready={state === "granted"}
+      aria-label="สถานะ GPS ก่อนใช้งาน"
+    >
+      <div>
+        <strong>
+          {state === "granted" ? "อนุญาตตำแหน่งแล้ว" : "เปิด GPS ก่อนทำรายการ"}
+        </strong>
+        <p>ต้องเปิดตำแหน่งก่อนส่งคำขอ แชร์ที่นั่ง ตอบรับ และเริ่มเดินทาง</p>
+        {message && <p role="status">{message}</p>}
+      </div>
+      <button
+        type="button"
+        disabled={state === "checking"}
+        onClick={() => void ensure()}
+      >
+        {state === "checking"
+          ? "กำลังตรวจ GPS…"
+          : state === "granted"
+            ? "ตรวจ GPS อีกครั้ง"
+            : "เปิด GPS เพื่อใช้งาน"}
+      </button>
     </section>
   );
 }

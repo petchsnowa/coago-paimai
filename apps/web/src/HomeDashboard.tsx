@@ -43,23 +43,22 @@ export default function HomeDashboard({
     {
       title: "ค้นหาเที่ยว",
       detail: "เลือกเส้นทางและวันที่",
-      href: "#find-trips",
+      href: "/paimai#find-trips",
       kind: "pin",
     },
     {
-      title: "ประกาศเที่ยว",
+      title: "แชร์ที่นั่งรถ",
       detail: "เปิดที่นั่งว่างไปด้วยกัน",
-      href: site?.serviceOpen
-        ? account?.user
-          ? "#trips-title"
-          : "#my-account"
-        : "#closed-title",
+      href: site?.serviceOpen ? "/paimai/post" : "#closed-title",
       kind: "car",
     },
     {
       title: "การเดินทางของฉัน",
       detail: "ดูเที่ยวและคำขอร่วมทาง",
-      href: site?.serviceOpen && account?.user ? "#my-journeys" : "#my-account",
+      href:
+        site?.serviceOpen && account?.user
+          ? "/paimai#my-journeys"
+          : "#my-account",
       kind: "pin",
     },
     {
@@ -103,6 +102,11 @@ export default function HomeDashboard({
             </a>
           ))}
         </nav>
+        {site?.serviceOpen && (
+          <a className="paimai-announcement-link" href="/paimai/announcements">
+            กระดานประกาศหารถร่วมทาง <span aria-hidden="true">→</span>
+          </a>
+        )}
       </section>
       {children}
     </>

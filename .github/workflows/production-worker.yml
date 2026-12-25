@@ -41,6 +41,7 @@ jobs:
         run: pnpm build
       - name: Prepare canonical-domain app on workers.dev without changing domain routes
         env:
+          PAIMAI_FARE_REFERENCES: ${{ vars.PAIMAI_FARE_REFERENCES }}
           COAGO_DATABASE_TARGET: production
           COAGO_WORKER_OPERATION: ${{ inputs.operation }}
           COAGO_PROJECT_CONFIRMATION: ${{ inputs.project_confirmation }}

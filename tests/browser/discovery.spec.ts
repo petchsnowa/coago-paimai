@@ -103,7 +103,7 @@ test("anonymous passenger searches and reads details in Thai time then closes wi
   const params = new URLSearchParams(state.queries[0]);
   expect(params.get("date")).toBe("2030-01-02");
   expect(params.get("originProvince")).toBe("กรุงเทพมหานคร");
-  await page.getByRole("button", { name: /^ดูรายละเอียดเที่ยว/ }).click();
+  await page.getByRole("button", { name: /^เลือกเที่ยว/ }).click();
   const dialog = page.getByRole("dialog", { name: "รายละเอียดเที่ยวเดินทาง" });
   await expect(dialog).toContainText("สถานีต้นทาง");
   await expect(dialog).toContainText("กระเป๋าเล็ก");
@@ -113,7 +113,7 @@ test("anonymous passenger searches and reads details in Thai time then closes wi
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(
-    page.getByRole("button", { name: /^ดูรายละเอียดเที่ยว/ }),
+    page.getByRole("button", { name: /^เลือกเที่ยว/ }),
   ).toBeFocused();
   expect(
     await page.evaluate(
@@ -134,7 +134,7 @@ test("cancelled-between-results-and-detail shows unavailable and removes result"
 }) => {
   await prepare(page, "stale");
   await search(page);
-  await page.getByRole("button", { name: /^ดูรายละเอียดเที่ยว/ }).click();
+  await page.getByRole("button", { name: /^เลือกเที่ยว/ }).click();
   await expect(page.getByRole("dialog")).toContainText(
     "เที่ยวนี้ปิดประกาศหรือออกเดินทางแล้ว",
   );
@@ -186,7 +186,7 @@ test("detail header and close button fit across responsive breakpoints", async (
 }) => {
   await prepare(page);
   await search(page);
-  await page.getByRole("button", { name: /^ดูรายละเอียดเที่ยว/ }).click();
+  await page.getByRole("button", { name: /^เลือกเที่ยว/ }).click();
   const dialog = page.getByRole("dialog", { name: "รายละเอียดเที่ยวเดินทาง" });
   await expect(dialog).toContainText("สถานีต้นทาง");
   for (const width of [390, 640, 641, 768, 1024, 1440]) {
@@ -243,7 +243,7 @@ test("header shows real upcoming statuses and summaries without searching", asyn
     .getByRole("region", { name: "วันนี้จะไปที่ไหน" })
     .boundingBox();
   expect(box!.y).toBeGreaterThan(dashboard!.y + dashboard!.height);
-  await card.getByRole("button", { name: /^ดูรายละเอียดเที่ยว/ }).click();
+  await card.getByRole("button", { name: /^เลือกเที่ยว/ }).click();
   await expect(page.getByRole("dialog")).toContainText("สถานีต้นทาง");
   await page.screenshot({ path: test.info().outputPath("header-detail.png") });
   await page

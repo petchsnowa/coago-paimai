@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 const RouteMap = lazy(() => import("./RouteMap"));
 import RideRequestAction from "./RideRequestAction";
+import { takeRememberedTrip } from "./resumeTrip";
 import TripSummaryCard from "./TripSummaryCard";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -193,7 +194,7 @@ export default function SearchTrips({
       if (current === detailSequence.current) {
         if (e instanceof Error && e.message === "trip_not_found") {
           setDetailError(
-            "เที่ยวนี้ปิดประกาศหรือออกเดินทางแล้ว กรุณาค้นหาเที่ยวอื่น",
+            "เที่ยวนี้ปิดประกาศหรือออกเดินทางแล้ว หรือที่นั่งเต็ม กรุณาค้นหาเที่ยวอื่น",
           );
           setTrips((prev) => prev.filter((t) => t.id !== id));
           setUpcoming((prev) => prev.filter((t) => t.id !== id));
@@ -207,6 +208,26 @@ export default function SearchTrips({
   useEffect(() => {
     if (selection) void openDetail(selection.id);
   }, [selection]);
+  // LINE returns to /paimai. Only reopen the public detail; a deliberate
+  // subsequent click and the normal authenticated context check are required.
+  useEffect(() => {
+    if (
+      !account?.user &&
+      !(
+        account &&
+        new URLSearchParams(window.location.search).get("auth") === "failed"
+      )
+    )
+      return;
+    // Deferring consumption allows the StrictMode setup/cleanup/setup cycle
+    // to finish before opening the detail; the first cleanup cannot lose it.
+    const timer = window.setTimeout(() => {
+      const id = takeRememberedTrip();
+      if (id && !selection && !selected) void openDetail(id);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [account, selection, selected]);
+
   useEffect(() => {
     if (!wantedSearch) return;
     setForm(wantedSearch.input);

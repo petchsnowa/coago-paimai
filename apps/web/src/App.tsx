@@ -1,13 +1,18 @@
 import WantedPanel from "./WantedPanel";
 import TravelActivity from "./TravelActivity";
-import LocationAccess from "./LocationAccess";
+import LocationAccess, { LocationReadyBanner } from "./LocationAccess";
 import HomeDashboard from "./HomeDashboard";
 import HomeServices, { RideKoDaiDemo } from "./HomeServices";
 import UserHeader from "./UserHeader";
 import RideRequestsPanel from "./RideRequestsPanel";
 import { lazy, Suspense, useCallback } from "react";
 import { useEffect, useRef, useState } from "react";
-import { readySchema, type AuthState } from "@coago/contracts";
+import {
+  readySchema,
+  tripSearchSchema,
+  type AuthState,
+  type TripSearch,
+} from "@coago/contracts";
 import TripsPanel from "./TripsPanel";
 import SearchTrips from "./SearchTrips";
 const MemberAccount = lazy(() => import("./MemberAccount"));
@@ -17,6 +22,7 @@ const legacyPaimaiAnchors = new Set([
   "#find-trips",
   "#my-journeys",
   "#wanted-board",
+  "#trips-title",
   "#my-account",
   "#location-settings",
   "#closed-title",
@@ -89,6 +95,19 @@ export default function App() {
   );
 }
 function UserPage() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const change = () => setHash(location.hash);
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  const view =
+    /^\/paimai\/announcements\/?$/.test(location.pathname) ||
+    hash === "#wanted-board"
+      ? "announcements"
+      : /^\/paimai\/post\/?$/.test(location.pathname) || hash === "#trips-title"
+        ? "post"
+        : "search";
   const production = import.meta.env.VITE_APP_MODE === "production";
   const adminEnabled =
     production || import.meta.env.VITE_ADMIN_ENABLED === "true";
@@ -114,10 +133,17 @@ function UserPage() {
       });
     return () => control.abort();
   }, [adminEnabled]);
-  const [wantedSearch, setWantedSearch] = useState<{
-    input: import("@coago/contracts").TripSearch;
-    revision: number;
-  }>();
+  const [wantedSearch] = useState<
+    { input: TripSearch; revision: number } | undefined
+  >(() => {
+    const query = new URLSearchParams(location.search);
+    const parsed = tripSearchSchema.safeParse({
+      originProvince: query.get("originProvince"),
+      destinationProvince: query.get("destinationProvince"),
+      date: query.get("date"),
+    });
+    return parsed.success ? { input: parsed.data, revision: 1 } : undefined;
+  });
   const [selection, setSelection] = useState<{
     id: string;
     revision: number;
@@ -199,57 +225,92 @@ function UserPage() {
           </div>
         </section>
       </UserHeader>
-      <HomeDashboard account={account} site={site}>
-        <div id="find-trips" />
-        {site?.serviceOpen ? (
-          <SearchTrips
-            account={account}
-            onRequestChange={requestsChanged}
-            revision={requestRevision}
-            selection={selection}
-            wantedSearch={wantedSearch}
-          />
-        ) : (
-          <section className="site-closed" aria-labelledby="closed-title">
-            <p className="eyebrow">COAGO</p>
-            <h2 id="closed-title">กำลังเตรียมเปิดบริการ</h2>
-            <p>เรากำลังตรวจระบบให้พร้อมสำหรับการร่วมเดินทาง</p>
-            <p>ขณะนี้ยังไม่เปิดให้ประกาศเที่ยวหรือส่งคำขอ</p>
-          </section>
-        )}
-      </HomeDashboard>
-      <TravelActivity
-        enabled={site?.serviceOpen ?? false}
-        revision={requestRevision}
-        onTripSelect={(id) =>
-          setSelection((previous) => ({
-            id,
-            revision: (previous?.revision ?? 0) + 1,
-          }))
-        }
-      />
-      {site?.serviceOpen && (
-        <WantedPanel
-          key={account?.user?.id ?? "anonymous"}
-          account={account}
-          onChange={requestsChanged}
-          onSearch={(input) =>
-            setWantedSearch((p) => ({
-              input,
-              revision: (p?.revision ?? 0) + 1,
-            }))
-          }
-        />
+      {(production || import.meta.env.VITE_LOCATION_REQUIRED === "true") && (
+        <LocationReadyBanner />
       )}
-      <div id="my-journeys" />
-      {site?.serviceOpen && account?.user && (
+      {view === "search" ? (
         <>
-          <RideRequestsPanel
-            account={account}
+          <HomeDashboard account={account} site={site}>
+            <div id="find-trips" />
+            {site?.serviceOpen ? (
+              <SearchTrips
+                account={account}
+                onRequestChange={requestsChanged}
+                revision={requestRevision}
+                selection={selection}
+                wantedSearch={wantedSearch}
+              />
+            ) : (
+              <section className="site-closed" aria-labelledby="closed-title">
+                <p className="eyebrow">COAGO</p>
+                <h2 id="closed-title">กำลังเตรียมเปิดบริการ</h2>
+                <p>ขณะนี้ยังไม่เปิดให้ประกาศเที่ยวหรือส่งคำขอ</p>
+              </section>
+            )}
+          </HomeDashboard>
+          <TravelActivity
+            enabled={site?.serviceOpen ?? false}
             revision={requestRevision}
-            onChange={requestsChanged}
+            onTripSelect={(id) =>
+              setSelection((previous) => ({
+                id,
+                revision: (previous?.revision ?? 0) + 1,
+              }))
+            }
           />
-          <TripsPanel account={account} revision={requestRevision} />
+          <div id="my-journeys" />
+          {site?.serviceOpen && account?.user && (
+            <RideRequestsPanel
+              account={account}
+              revision={requestRevision}
+              onChange={requestsChanged}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <section className="paimai-view-heading">
+            <a className="paimai-return" href="/paimai#find-trips">
+              <span aria-hidden="true">← </span>กลับไปหารถ
+            </a>
+            {view === "post" && (
+              <a className="paimai-return" href="/paimai#my-journeys">
+                ดูคำขอร่วมเดินทาง
+              </a>
+            )}
+            <p className="eyebrow">Paimai · ไปด้วยสิ</p>
+            <h1>{view === "post" ? "แชร์ที่นั่งรถ" : "กระดานประกาศ"}</h1>
+            <p>
+              {view === "post"
+                ? "ลงข้อมูลเที่ยวของคุณ ให้คนที่ไปทางเดียวกันเลือกได้"
+                : "บอกเส้นทางที่อยากเดินทาง แยกจากรายการเที่ยวที่พร้อมให้เลือก"}
+            </p>
+          </section>
+          {!site?.serviceOpen ? (
+            <section className="site-closed">
+              <h2 id="closed-title">กำลังเตรียมเปิดบริการ</h2>
+            </section>
+          ) : view === "announcements" ? (
+            <WantedPanel
+              key={account?.user?.id ?? "anonymous"}
+              account={account}
+              onChange={requestsChanged}
+              onSearch={(input) => {
+                window.location.assign(
+                  "/paimai?" +
+                    new URLSearchParams(input).toString() +
+                    "#find-trips",
+                );
+              }}
+            />
+          ) : account?.user ? (
+            <TripsPanel account={account} revision={requestRevision} />
+          ) : (
+            <section className="form-card">
+              <p>กรุณาเข้าสู่ระบบก่อนแชร์ที่นั่งรถ</p>
+              <a href="#my-account">เข้าสู่ระบบ / สมัครสมาชิก</a>
+            </section>
+          )}
         </>
       )}
       <footer>COAGO · ทุกที่นั่งว่าง อาจเป็นการเดินทางของใครอีกคน</footer>

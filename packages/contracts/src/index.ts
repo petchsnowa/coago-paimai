@@ -36,3 +36,5 @@ export * from "./membership";
 export * from "./travel-cost";
 
 export * from "./community";
+
+export * from "./fare-guide";

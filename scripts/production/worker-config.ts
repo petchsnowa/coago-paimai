@@ -59,6 +59,7 @@ export function productionWorkerSettings(env: NodeJS.ProcessEnv) {
     origin,
     vars: {
       ENVIRONMENT: "production",
+      PAIMAI_FARE_REFERENCES: env.PAIMAI_FARE_REFERENCES ?? "[]",
       FACE_LIVENESS_ENABLED:
         env.FACE_LIVENESS_ENABLED === "true" ? "true" : "false",
       FACE_LIVENESS_REQUIRED:

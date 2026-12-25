@@ -1,4 +1,6 @@
 import JourneyButton from "./JourneyButton";
+import MatchedGps from "./MatchedGps";
+import { useLocationAccess } from "./LocationAccess";
 import { useEffect, useRef, useState } from "react";
 import {
   rideRequestListSchema,
@@ -47,6 +49,7 @@ function PrivateRequests({
       value: "accept" | "reject";
     } | null>(null),
     [reason, setReason] = useState("");
+  const location = useLocationAccess();
   const active = useRef(false),
     controller = useRef<AbortController | null>(null),
     sequence = useRef(0);
@@ -133,6 +136,14 @@ function PrivateRequests({
     setBusy(true);
     setError("");
     try {
+      if (value === "accept" && !(await location.ensure())) {
+        if (active.current)
+          setError(
+            "เปิดใช้ตำแหน่งก่อนยืนยันตอบรับ · ตรวจการตั้งค่าตำแหน่งของอุปกรณ์แล้วลองใหม่",
+          );
+        return;
+      }
+      if (!active.current) return;
       const data = rideRequestResponseSchema.parse(
         await rideApi(
           `/api/ride-requests/${id}/decision`,
@@ -213,6 +224,8 @@ function PrivateRequests({
       <div className="request-list">
         {items.map((request) => (
           <article className="ride-request-card" key={request.id}>
+            {request.status === "accepted" &&
+              request.trip.status === "active" && <MatchedGps />}
             {mode === "mine" && request.status === "accepted" && (
               <JourneyButton tripId={request.trip.id} csrf={csrf} />
             )}

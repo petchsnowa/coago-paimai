@@ -1,3 +1,5 @@
+import StationField from "./StationField";
+import { FareGuideNotice, useFareGuide } from "./FareGuide";
 import JourneyButton from "./JourneyButton";
 import { useLocationAccess } from "./LocationAccess";
 import TravelSetup from "./TravelSetup";
@@ -14,6 +16,7 @@ import {
   type AuthState,
   type Trip,
   type TripDraft,
+  calculateTripCost,
 } from "@coago/contracts";
 type Form = {
   originProvince: string;
@@ -61,6 +64,11 @@ const messages: Record<string, string> = {
     "ผู้ขับต้องมีใบขับขี่ที่อนุมัติและไม่หมดอายุก่อนวันเดินทาง กรุณาตรวจที่ข้อมูลสมาชิก",
   member_verification_required: "กรุณาส่งข้อมูลสมาชิกและรออนุมัติก่อนใช้งาน",
   vehicle_verification_required: "รถต้องผ่านการตรวจอนุมัติก่อนประกาศเที่ยว",
+  fare_cap_exceeded:
+    "ค่าแชร์เกินราคาอ้างอิงที่ระบบอนุญาต กรุณาตรวจราคาอีกครั้ง",
+  fare_reference_unavailable:
+    "ยังไม่มีราคาอ้างอิงที่ยืนยันได้ กรุณาเลือกราคา 0 บาท หรือเปลี่ยนเส้นทาง",
+  cost_mismatch: "ค่าแชร์เกินต้นทุนที่หารต่อคน กรุณาปรับราคา",
   service_unavailable: "ระบบยังไม่พร้อม กรุณาลองอีกครั้ง",
 };
 class ApiError extends Error {
@@ -109,6 +117,9 @@ function OwnedTrips({
   const safetyEnabled =
     import.meta.env.VITE_APP_MODE === "production" ||
     import.meta.env.VITE_MEMBER_SAFETY === "true";
+  const fareGuideEnabled =
+    import.meta.env.VITE_APP_MODE === "production" ||
+    import.meta.env.VITE_FARE_GUIDE_REQUIRED === "true";
   const [safety, setSafety] = useState<TripDraft["safety"]>();
   const safetyChanged = useCallback(
     (
@@ -122,14 +133,34 @@ function OwnedTrips({
           ...f,
           vehicleModel: `${vehicle.brand} ${vehicle.model}`,
           vehicleColor: vehicle.color,
-          contribution: satangToBaht(price),
+          contribution: fareGuideEnabled ? f.contribution : satangToBaht(price),
         }));
     },
-    [],
+    [fareGuideEnabled],
   );
   const [form, setForm] = useState<Form>(blank),
     [editing, setEditing] = useState<Trip | null>(null),
     [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const departureAt = fromBangkokInput(form.departureLocal);
+  const fareQuery =
+    form.originProvince &&
+    form.destinationProvince &&
+    form.originProvince !== form.destinationProvince &&
+    form.pickupPoint.trim() &&
+    form.dropoffPoint.trim() &&
+    departureAt
+      ? new URLSearchParams({
+          originProvince: form.originProvince,
+          destinationProvince: form.destinationProvince,
+          pickupPoint: form.pickupPoint.trim(),
+          dropoffPoint: form.dropoffPoint.trim(),
+          departureAt,
+        }).toString()
+      : "";
+  const fareResult = useFareGuide(fareQuery, fareGuideEnabled);
+  const costCap = safety
+    ? calculateTripCost(safety.cost).pricePerSeatSatang
+    : undefined;
   const [trips, setTrips] = useState<Trip[]>([]),
     [nextCursor, setNextCursor] = useState<string | null>(null),
     [loading, setLoading] = useState(true),
@@ -314,6 +345,20 @@ function OwnedTrips({
       return;
     }
     if (!parsed.success) return;
+    if (
+      fareGuideEnabled &&
+      parsed.data.contributionSatang > 0 &&
+      (!fareResult.guide ||
+        parsed.data.contributionSatang > fareResult.guide.fareSatang ||
+        (costCap !== undefined && parsed.data.contributionSatang > costCap))
+    ) {
+      setError(
+        !fareResult.guide
+          ? "ยังไม่มีราคาอ้างอิงที่ตรวจสอบได้"
+          : "ค่าแชร์เกินเพดาน กรุณาลดราคา",
+      );
+      return;
+    }
     setBusy(true);
     try {
       if (!(await location.ensure())) {
@@ -413,7 +458,8 @@ function OwnedTrips({
           {...options}
           readOnly={
             safetyEnabled &&
-            ["vehicleModel", "vehicleColor", "contribution"].includes(key)
+            (["vehicleModel", "vehicleColor"].includes(key) ||
+              (key === "contribution" && !fareGuideEnabled))
           }
           aria-invalid={!!fields[key]}
           aria-describedby={fields[key] ? `trip-${key}-error` : undefined}
@@ -500,14 +546,19 @@ function OwnedTrips({
               max: "8",
               step: "1",
             })}
-            {input("pickupPoint", "จุดนัดรับ", {
-              maxLength: 200,
-              required: true,
-            })}
-            {input("dropoffPoint", "จุดส่ง", {
-              maxLength: 200,
-              required: true,
-            })}
+            <StationField
+              kind="pickup"
+              province={form.originProvince}
+              value={form.pickupPoint}
+              onChange={(value) => field("pickupPoint", value)}
+              error={fields.pickupPoint}
+            />
+            <StationField
+              province={form.destinationProvince}
+              value={form.dropoffPoint}
+              onChange={(value) => field("dropoffPoint", value)}
+              error={fields.dropoffPoint}
+            />
           </div>
         </fieldset>
         <fieldset disabled={busy}>
@@ -531,6 +582,17 @@ function OwnedTrips({
               maxLength: 200,
             })}
           </div>
+          {fareGuideEnabled && (
+            <FareGuideNotice
+              result={fareResult}
+              contributionSatang={bahtToSatang(form.contribution)}
+            />
+          )}
+          {fareGuideEnabled && costCap !== undefined && (
+            <p className="field-help">
+              ต้นทุนที่หารต่อคนไม่เกิน {satangToBaht(costCap)} บาท
+            </p>
+          )}
           <p className="field-help">
             ไม่เก็บเงินให้ใส่ 0 · ทศนิยมได้ 2 ตำแหน่ง · ยังไม่มีการชำระเงินในแอป
           </p>

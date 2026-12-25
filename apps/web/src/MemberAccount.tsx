@@ -57,14 +57,15 @@ export default function MemberAccount() {
           เตรียมข้อมูลก่อนสมัคร <span lang="en">/ Before signing up</span>
         </h2>
         <p>
-          ทั้งผู้โดยสารและผู้แชร์รถต้องยืนยันตัวตน
+          ทั้งผู้โดยสารและผู้แชร์รถต้องถ่ายใบหน้าจากกล้องและยืนยันตัวตน
           คนไทยใช้บัตรประชาชนหรือพาสปอร์ต ชาวต่างชาติใช้พาสปอร์ตที่ยังไม่หมดอายุ
           ผู้แชร์รถต้องมีใบขับขี่และหลักฐานรถเพิ่มเติม
         </p>
         <p lang="en">
-          Passengers and drivers both need identity review. Thai citizens may
-          use a Thai ID card or a passport; international visitors need a valid
-          passport. Drivers also need a valid licence and vehicle evidence.
+          Passengers and drivers both need a camera portrait and identity
+          review. Thai citizens may use a Thai ID card or a passport;
+          international visitors need a valid passport. Drivers also need a
+          valid licence and vehicle evidence.
         </p>
         <p>ระบบต้องใช้ LINE ในการเข้าสู่ระบบ และยังไม่มีช่องทางสมัครแบบอื่น</p>
         <p lang="en">

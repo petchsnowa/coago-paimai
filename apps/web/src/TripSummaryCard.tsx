@@ -50,9 +50,9 @@ export default function TripSummaryCard({
       <button
         className="secondary"
         onClick={() => onDetails(trip.id)}
-        aria-label={`ดูรายละเอียดเที่ยว ${trip.originProvince} ไป ${trip.destinationProvince} ${tripTime(trip.departureAt)}`}
+        aria-label={`เลือกเที่ยว ${trip.originProvince} ไป ${trip.destinationProvince} ${tripTime(trip.departureAt)}`}
       >
-        ดูรายละเอียดเที่ยว
+        เลือกเที่ยว
       </button>
     </article>
   );

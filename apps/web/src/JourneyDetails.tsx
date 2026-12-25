@@ -6,6 +6,7 @@ import {
   type JourneyState,
 } from "@coago/contracts";
 import { tripTime } from "./TripSummaryCard";
+import { useLocationAccess } from "./LocationAccess";
 const RouteMap = lazy(() => import("./RouteMap"));
 export default function JourneyDetails({
   tripId,
@@ -18,6 +19,7 @@ export default function JourneyDetails({
   staff?: boolean;
   onClose: () => void;
 }) {
+  const location = useLocationAccess();
   const [data, setData] = useState<JourneyState | null>(null),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
@@ -112,6 +114,23 @@ export default function JourneyDetails({
     setBusy(true);
     setMessage("");
     try {
+      // Reporting incidents and resolving/finishing a trip must remain possible
+      // if GPS fails. Recheck the device only before progressing toward departure.
+      if (
+        !staff &&
+        !issue &&
+        !data.issue &&
+        status !== data.status &&
+        (status === "ready" ||
+          status === "at_pickup" ||
+          status === "travelling") &&
+        !(await location.ensure())
+      ) {
+        if (active.current)
+          setMessage("เปิดใช้ตำแหน่งก่อนเริ่มเดินทาง แล้วลองใหม่");
+        return;
+      }
+      if (!active.current) return;
       const d = await api({
         requestId: key.current,
         version: data.version,

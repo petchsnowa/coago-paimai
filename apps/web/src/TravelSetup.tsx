@@ -47,6 +47,7 @@ export default function TravelSetup({
     [coordinates, setCoordinates] = useState<number[][]>([]),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
+  const [vehiclesLoaded, setVehiclesLoaded] = useState(false);
   const [routeProof, setRouteProof] = useState<string | undefined>(
     initial?.routeProof,
   );
@@ -69,10 +70,12 @@ export default function TravelSetup({
       .then(async (r) => {
         if (!r.ok) throw Error();
         const d = await r.json();
-        if (!c.signal.aborted)
+        if (!c.signal.aborted) {
           setVehicles(
             d.vehicles.filter((v: Vehicle) => v.status === "approved"),
           );
+          setVehiclesLoaded(true);
+        }
       })
       .catch(() => {
         if (!c.signal.aborted)
@@ -150,7 +153,17 @@ export default function TravelSetup({
   return (
     <fieldset>
       <legend>รถ แผนที่ และคำนวณค่าเดินทาง</legend>
-      <a href="/account">ข้อมูลสมาชิกและรถของฉัน</a>
+      <p>
+        ต้องลงทะเบียนรถพร้อมรูปถ่ายรถ รูปป้ายทะเบียน และใบขับขี่ที่ผ่านการตรวจ
+        ก่อนเปิดแชร์ที่นั่ง
+      </p>
+      <a href="/account#my-vehicles">ข้อมูลสมาชิกและรถของฉัน</a>
+      {vehiclesLoaded && vehicles.length === 0 && (
+        <p role="status">
+          ยังไม่มีรถที่ผ่านการอนุมัติ
+          กรุณาเพิ่มรถและรอการตรวจสอบก่อนประกาศเที่ยว
+        </p>
+      )}
       <label>
         เลือกรถที่อนุมัติแล้ว
         <select value={vehicleId} onChange={(e) => setVehicle(e.target.value)}>

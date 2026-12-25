@@ -1,3 +1,9 @@
+import {
+  fareGuideRequired,
+  fareRouteSchema,
+  resolveFareGuide,
+  fareViolation,
+} from "./fare-guide";
 import { MembershipError } from "../membership/eligibility";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
@@ -63,6 +69,14 @@ export function tripRoutes(overrides: Partial<TripDependencies> = {}) {
       onError: (c) => c.json({ error: "payload_too_large" }, 413),
     }),
   );
+  app.get("/fare-guide", (c) => {
+    const route = fareRouteSchema.safeParse(c.req.query());
+    if (!route.success) return c.json({ error: "invalid_route" }, 400);
+    return c.json({
+      required: fareGuideRequired(c.env),
+      guide: resolveFareGuide(c.env, route.data, deps.now()),
+    });
+  });
   app.get("/mine", async (c) => {
     const raw = c.req.query("cursor");
     let cursor;
@@ -103,6 +117,8 @@ export function tripRoutes(overrides: Partial<TripDependencies> = {}) {
         },
         400,
       );
+    const violation = fareViolation(c.env, parsed.data, deps.now());
+    if (violation) return c.json(violation, 400);
     const result = await deps
       .store(
         databaseUrl(c.env),
@@ -120,6 +136,8 @@ export function tripRoutes(overrides: Partial<TripDependencies> = {}) {
       input = updateTripSchema.safeParse(await c.req.json().catch(() => null));
     if (!id.success || !input.success)
       return c.json({ error: "invalid_trip" }, 400);
+    const violation = fareViolation(c.env, input.data, deps.now());
+    if (violation) return c.json(violation, 400);
     const trip = await deps
       .store(
         databaseUrl(c.env),

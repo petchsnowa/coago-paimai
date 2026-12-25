@@ -12,6 +12,8 @@ export type Bindings = {
   };
   MEMBER_DATA_KEY?: string;
   ORS_API_KEY?: string;
+  PAIMAI_FARE_GUIDE_REQUIRED?: string;
+  PAIMAI_FARE_REFERENCES?: string;
   FACE_LIVENESS_ENABLED?: string;
   FACE_LIVENESS_REQUIRED?: string;
   FACE_LIVENESS_COSTS_ACCEPTED?: string;

@@ -101,11 +101,11 @@ export default function UserHeader({
           id="user-navigation"
           data-expanded={expanded}
         >
-          <a href="#find-trips">ค้นหาเที่ยว</a>
+          <a href="/paimai#find-trips">ค้นหาเที่ยว</a>
           <a
             href={
               serviceOpen && account?.user
-                ? "#my-journeys"
+                ? "/paimai#my-journeys"
                 : serviceOpen
                   ? "#my-account"
                   : "#closed-title"
@@ -113,7 +113,8 @@ export default function UserHeader({
           >
             การเดินทางของฉัน
           </a>
-          <a href="#wanted-board">ประกาศหารถ</a>
+          <a href="/paimai/post">แชร์ที่นั่งรถ</a>
+          <a href="/paimai/announcements">ประกาศหารถ</a>
           <a href="/account">ข้อมูลสมาชิก</a>
           <a href="/account#my-vehicles">รถของฉัน</a>
           <details className="top-menu-tool" name="user-header-tools">

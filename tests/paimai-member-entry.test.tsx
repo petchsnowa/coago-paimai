@@ -17,6 +17,9 @@ it("explains identity documents and LINE limitation to international visitors be
   vi.stubGlobal("fetch", fetcher);
   render(<MemberAccount />);
   expect(screen.getByText(/Thai ID card or a passport/i)).toBeInTheDocument();
+  expect(
+    screen.getByText(/Passengers and drivers both need a camera portrait/i),
+  ).toBeInTheDocument();
   expect(screen.getByText(/A LINE account is required/i)).toBeInTheDocument();
   expect(
     screen.getByText(/Do not upload real identity documents/i),

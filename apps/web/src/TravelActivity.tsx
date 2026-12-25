@@ -152,7 +152,7 @@ export default function TravelActivity({
                         {d.posts} ประกาศ · ต้องการ {d.seats} ที่นั่ง
                       </p>
                     </div>
-                    <a href="#wanted-board">ดูประกาศหารถ</a>
+                    <a href="/paimai/announcements">ดูประกาศหารถ</a>
                   </article>
                 ))}
               </div>

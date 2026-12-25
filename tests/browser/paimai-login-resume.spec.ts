@@ -92,7 +92,7 @@ for (const outcome of ["success", "full", "cancelled"] as const) {
     });
     await page.goto("/paimai");
     await page
-      .getByRole("button", { name: /^ดูรายละเอียดเที่ยว/ })
+      .getByRole("button", { name: /^เลือกเที่ยว/ })
       .first()
       .click();
     const dialog = page.getByRole("dialog", {

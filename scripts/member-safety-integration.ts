@@ -1,3 +1,4 @@
+import { bangkokDate } from "@coago/contracts";
 import { publicActivity } from "../apps/api/src/discovery/activity";
 import {
   Miniflare,
@@ -510,6 +511,22 @@ try {
     compatibilityFlags: ["nodejs_compat"],
     bindings: {
       ORS_API_KEY: "fixture-only",
+      // The production fare guard is intentionally enabled in this disposable
+      // runtime. A synthetic reference is required even for the approved car.
+      PAIMAI_FARE_REFERENCES: JSON.stringify([
+        {
+          id: "member-safety-fixture-only",
+          originProvince: draft.originProvince,
+          destinationProvince: draft.destinationProvince,
+          pickupPoint: draft.pickupPoint,
+          dropoffPoint: draft.dropoffPoint,
+          fareSatang: draft.contributionSatang,
+          sourceName: "Synthetic test fixture only",
+          sourceUrl: "https://example.invalid/fare",
+          verifiedDate: bangkokDate(now.toISOString()),
+          validThrough: bangkokDate(draft.departureAt),
+        },
+      ]),
       ...Object.fromEntries(
         Object.entries(bindings).filter(([key]) => key !== "PRIVATE_DOCUMENTS"),
       ),
@@ -633,6 +650,35 @@ try {
       },
     );
     assert.equal(opened.status, 200);
+    const overCap = await runtime.dispatchFetch(
+      "https://coago.space/api/trips",
+      {
+        method: "POST",
+        headers: {
+          Origin: bindings.APP_ORIGIN,
+          Cookie: userCookie,
+          "X-CSRF-Token": userCsrf,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...draft,
+          contributionSatang: draft.contributionSatang + 1,
+          vehicleColor: "Blue",
+          requestId: crypto.randomUUID(),
+          safety: {
+            ...safety,
+            vehicleVersion: 4,
+            distanceSource: "road",
+            routeProof: roadQuote.routeProof,
+          },
+        }),
+      },
+    );
+    assert.equal(overCap.status, 400);
+    assert.deepEqual(await overCap.json(), {
+      error: "fare_cap_exceeded",
+      capSatang: draft.contributionSatang,
+    });
     const publish = await runtime.dispatchFetch(
       "https://coago.space/api/trips",
       {
@@ -656,7 +702,7 @@ try {
         }),
       },
     );
-    assert.equal(publish.status, 201);
+    assert.equal(publish.status, 201, await publish.clone().text());
     const image = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
       "base64",

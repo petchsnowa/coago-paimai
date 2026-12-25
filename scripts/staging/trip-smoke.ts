@@ -41,6 +41,54 @@ async function main() {
       ids.push(user.id);
       actors.push({ cookie: `__Host-coago_session=${token}`, csrfToken });
     }
+    const fixture = {
+      originProvince: "แม่ฮ่องสอน",
+      destinationProvince: "เชียงใหม่",
+      pickupPoint: "ปาย (ท่ารถ) ทดสอบ",
+      dropoffPoint: "สถานีขนส่งอาเขตเชียงใหม่ ทดสอบ",
+      departureAt: new Date(Date.now() + 86400000).toISOString(),
+    };
+    const guide = await fetch(
+      app + "/api/trips/fare-guide?" + new URLSearchParams(fixture),
+      {
+        headers: { Cookie: actors[0].cookie },
+        signal: AbortSignal.timeout(15000),
+      },
+    );
+    assert.equal(guide.status, 200);
+    const reference = (await guide.json()) as {
+      required: boolean;
+      guide?: { fareSatang: number; id: string };
+    };
+    assert.equal(reference.required, true);
+    assert.equal(reference.guide?.fareSatang, 20000);
+    assert(reference.guide?.id.startsWith("synthetic-test-"));
+    const overCap = await fetch(app + "/api/trips", {
+      method: "POST",
+      headers: {
+        Cookie: actors[0].cookie,
+        "X-CSRF-Token": actors[0].csrfToken,
+        Origin: app,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...fixture,
+        requestId: crypto.randomUUID(),
+        seats: 1,
+        vehicleModel: "Synthetic test car",
+        vehicleColor: "ขาว",
+        contributionSatang: 20001,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    assert.equal(overCap.status, 400);
+    assert.deepEqual(await overCap.json(), {
+      error: "fare_cap_exceeded",
+      capSatang: 20000,
+    });
+    console.log(
+      "PASS remote staging fare guide and enforced cap (synthetic only)",
+    );
     await tripSmoke(
       async (path, method, actor, body, origin = app) => {
         return fetch(new URL(path, app), {

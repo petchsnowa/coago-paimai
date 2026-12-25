@@ -6,6 +6,7 @@ import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { requirePilotDatabase } from "./target";
+import { stageFareBindings } from "./fare-fixture";
 const workerName = "coago-line-test";
 const owner = "petchsnowa/coago-ride:line-login-test";
 function required(name: string) {
@@ -79,6 +80,8 @@ async function wrangler(config: string, secrets: string) {
   });
 }
 async function main() {
+  const release = required("GITHUB_SHA");
+  assert(/^[a-f\d]{40}$/.test(release), "STAGING_RELEASE_INVALID");
   const channel = required("LINE_CHANNEL_ID"),
     secret = required("LINE_CHANNEL_SECRET"),
     database = required("COAGO_TEST_DATABASE_URL");
@@ -196,6 +199,8 @@ async function main() {
         },
         vars: {
           ENVIRONMENT: "staging",
+          RELEASE_COMMIT: release,
+          ...stageFareBindings(new Date()),
           COAGO_STAGE_OWNER: owner,
           APP_ORIGIN: appURL,
           LINE_CALLBACK_URL: callback,
@@ -230,6 +235,19 @@ async function main() {
     }
     assert(healthy, "STAGING_READINESS_FAILED");
     console.log("STAGING_READINESS_OK");
+    for (const path of ["/paimai", "/paimai/post", "/paimai/announcements"]) {
+      const screen = await fetch(appURL + path, {
+        signal: AbortSignal.timeout(10000),
+      });
+      assert(screen.ok, "STAGING_SCREEN_UNAVAILABLE");
+      assert.equal(
+        screen.headers.get("X-COAGO-Release"),
+        release,
+        "STAGING_WRONG_RELEASE",
+      );
+    }
+    console.log("STAGING_RELEASE_AND_SCREENS_OK");
+
     const me = await fetch(`${appURL}/api/auth/me`, {
       signal: AbortSignal.timeout(10000),
     });

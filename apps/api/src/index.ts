@@ -47,10 +47,12 @@ export function createApp(
     c.header("X-Frame-Options", "DENY");
     c.header("Referrer-Policy", "no-referrer");
     if (
-      c.env.ENVIRONMENT === "production" &&
+      ["production", "staging"].includes(c.env.ENVIRONMENT ?? "") &&
       /^[a-f\d]{40}$/.test(c.env.RELEASE_COMMIT ?? "")
     )
       c.header("X-COAGO-Release", c.env.RELEASE_COMMIT!);
+    if (c.env.ENVIRONMENT === "staging")
+      c.header("X-Robots-Tag", "noindex, nofollow");
     c.header(
       "Content-Security-Policy",
       "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://access.line.me",
@@ -182,13 +184,22 @@ export function createApp(
         : {}),
     }),
   );
-  app.notFound((c) => {
+  app.notFound(async (c) => {
     if (
       c.env.ASSETS &&
       !/^\/(?:api|health)(?:\/|$)/.test(c.req.path) &&
       ["GET", "HEAD"].includes(c.req.method)
-    )
-      return c.env.ASSETS.fetch(c.req.raw);
+    ) {
+      const response = await c.env.ASSETS.fetch(c.req.raw);
+      if (c.env.ENVIRONMENT !== "staging") return response;
+      // The asset binding returns its own Response, so set staging-only headers on
+      // a new response rather than relying on Hono's prepared response headers.
+      const tagged = new Response(response.body, response);
+      tagged.headers.set("X-Robots-Tag", "noindex, nofollow");
+      if (/^[a-f\d]{40}$/.test(c.env.RELEASE_COMMIT ?? ""))
+        tagged.headers.set("X-COAGO-Release", c.env.RELEASE_COMMIT!);
+      return tagged;
+    }
     return c.json(errorSchema.parse({ error: "not_found" }), 404);
   });
   app.onError((_error, c) =>

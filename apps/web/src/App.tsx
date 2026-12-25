@@ -183,6 +183,17 @@ function UserPage() {
   }
   return (
     <main className="user-home">
+      {import.meta.env.VITE_APP_MODE === "staging" && (
+        <section className="location-prerequisite" role="note">
+          <div>
+            <strong>PAIMAI รุ่นทดสอบ · TEST ONLY</strong>
+            <p>
+              ใช้ข้อมูลและราคาสมมติเท่านั้น ไม่ใช่การจองหรือเดินทางจริง
+              ห้ามส่งเอกสารหรือภาพใบหน้าจริง
+            </p>
+          </div>
+        </section>
+      )}
       <UserHeader
         account={account}
         onAccountChange={setAccount}

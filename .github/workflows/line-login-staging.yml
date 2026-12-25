@@ -9,6 +9,7 @@ on:
         codex/phase-2c-trip-search,
         codex/fix-trip-detail-layout,
         codex/trip-status-header,
+        codex/paimai-mobile-pilot-20261225,
       ]
     paths:
       - .github/workflows/line-login-staging.yml
@@ -38,7 +39,13 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      - name: Build test-only frontend
+        env:
+          VITE_APP_MODE: staging
+          VITE_LOCATION_REQUIRED: "true"
+          VITE_FARE_GUIDE_REQUIRED: "true"
+          WRANGLER_SEND_METRICS: "false"
+        run: pnpm build
       - name: Deploy isolated COAGO Test staging
         id: deploy
         timeout-minutes: 6
